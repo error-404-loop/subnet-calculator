@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta
+      name="description"
+      content="Subnet & CIDR Calculator — IPv4 network math, host ranges, binary view, and VLAN block planning in your browser."
+    />
+    <link rel="icon" href="data:," />
+    <title>Subnet &amp; CIDR Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="home-link" href="https://error404loop.com">← error404loop.com</a>
+        <span class="header-brand">error<b>404</b>loop</span>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="hero">
+        <h1>Subnet &amp; CIDR Calculator</h1>
+        <p class="tagline">
+          Calculate IPv4 networks from CIDR or a subnet mask, inspect host ranges and binary
+          bits, then split a block into equal subnets for VLAN planning.
+        </p>
+        <aside class="privacy" role="note">
+          <span class="lock" aria-hidden="true">LOCAL</span>
+          <p>
+            <strong>Runs 100% in your browser.</strong>
+            No backend, no tracking, and no address data leaves this page.
+          </p>
+        </aside>
+      </div>
+
+      <main>
+        <section aria-labelledby="calc-h">
+          <div class="sec-head">
+            <span class="prompt" aria-hidden="true">&gt;_</span>
+            <h2 id="calc-h">CIDR &amp; subnet mask</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+
+          <form class="panel" id="calc-form" novalidate>
+            <div class="mode-tabs" role="tablist" aria-label="Input mode">
+              <button
+                type="button"
+                class="tab is-active"
+                id="mode-cidr"
+                role="tab"
+                aria-selected="true"
+                aria-controls="cidr-fields"
+              >
+                CIDR
+              </button>
+              <button
+                type="button"
+                class="tab"
+                id="mode-mask"
+                role="tab"
+                aria-selected="false"
+                aria-controls="mask-fields"
+              >
+                IP + mask
+              </button>
+            </div>
+
+            <div id="cidr-fields">
+              <label class="field-label" for="cidr-input">CIDR notation</label>
+              <input
+                id="cidr-input"
+                name="cidr"
+                type="text"
+                inputmode="text"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="10.20.30.15/24"
+              />
+              <p class="hint">Host bits are normalized to the network address.</p>
+            </div>
+
+            <div id="mask-fields" hidden>
+              <div class="split-fields">
+                <div>
+                  <label class="field-label" for="ip-input">IPv4 address</label>
+                  <input
+                    id="ip-input"
+                    name="ip"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="10.20.30.15"
+                  />
+                </div>
+                <div>
+                  <label class="field-label" for="mask-input">Subnet mask</label>
+                  <input
+                    id="mask-input"
+                    name="mask"
+                    type="text"
+                    inputmode="decimal"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="255.255.255.0"
+                  />
+                </div>
+              </div>
+              <p class="hint">Masks must be contiguous, for example 255.255.255.0.</p>
+            </div>
+
+            <div class="prefix-block">
+              <div class="prefix-head">
+                <label class="field-label" for="prefix-slider">Prefix length</label>
+                <span class="prefix-value" id="prefix-value">/24</span>
+              </div>
+              <input
+                id="prefix-slider"
+                type="range"
+                min="0"
+                max="32"
+                step="1"
+                value="24"
+              />
+              <div class="prefix-scale" aria-hidden="true">
+                <span>/0</span>
+                <span>/8</span>
+                <span>/16</span>
+                <span>/24</span>
+                <span>/32</span>
+              </div>
+            </div>
+
+            <p class="field-label chip-label" id="preset-label">Sample presets</p>
+            <div class="chip-row" id="preset-chips" aria-labelledby="preset-label"></div>
+
+            <div class="actions">
+              <button type="submit" class="btn btn-primary" id="calc-btn">Calculate</button>
+            </div>
+            <p class="form-error" id="form-error" hidden></p>
+          </form>
+        </section>
+
+        <p class="sr-only" id="live-status" aria-live="polite"></p>
+
+        <section id="results" hidden aria-labelledby="results-h">
+          <div class="sec-head">
+            <span class="prompt" aria-hidden="true">&gt;_</span>
+            <h2 id="results-h">Results</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+
+          <div class="summary">
+            <div>
+              <p class="summary-kicker">Normalized network</p>
+              <p class="summary-status" id="summary-cidr">—</p>
+              <p class="summary-detail" id="summary-detail"></p>
+            </div>
+            <div class="summary-actions">
+              <button type="button" class="btn btn-primary" id="copy-md-btn">Copy Markdown</button>
+              <button type="button" class="btn" id="copy-csv-btn">Copy CSV</button>
+            </div>
+          </div>
+
+          <p class="note" id="special-note" hidden></p>
+
+          <div class="cards" id="result-cards"></div>
+
+          <article class="card binary-card">
+            <div class="card-head">
+              <h3>Binary view</h3>
+              <span class="pill pill-ok">network vs host</span>
+            </div>
+            <p class="explain">
+              Orange bits are the network prefix. Dim bits are the host portion.
+            </p>
+            <div class="binary-block" id="binary-view"></div>
+          </article>
+        </section>
+
+        <section aria-labelledby="split-h">
+          <div class="sec-head">
+            <span class="prompt" aria-hidden="true">&gt;_</span>
+            <h2 id="split-h">Subnet splitter</h2>
+            <span class="rule" aria-hidden="true"></span>
+          </div>
+          <div class="panel">
+            <p class="hint split-intro" id="split-intro">
+              Split the current network into equal child subnets for VLAN or block planning.
+            </p>
+            <div class="split-fields">
+              <div>
+                <label class="field-label" for="split-prefix">Target prefix</label>
+                <select id="split-prefix"></select>
+              </div>
+              <div>
+                <label class="field-label" for="split-count">Equal subnets</label>
+                <select id="split-count"></select>
+              </div>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="split-btn">Split network</button>
+              <button type="button" class="btn" id="split-clear-btn">Clear split</button>
+            </div>
+            <p class="form-error" id="split-error" hidden></p>
+            <p class="note" id="split-note" hidden></p>
+          </div>
+
+          <div class="table-scroll" id="split-wrap" hidden>
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Subnet (CIDR)</th>
+                  <th>Network</th>
+                  <th>Usable Range</th>
+                  <th>Broadcast</th>
+                  <th>Usable Hosts</th>
+                  <th>VLAN / Notes</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="split-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span class="brand">error<b>404</b>loop — Subnet &amp; CIDR Calculator</span>
+        <span>Runs locally · IPv4 only</span>
+      </footer>
+    </div>
+
+    <script src="js/core.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
