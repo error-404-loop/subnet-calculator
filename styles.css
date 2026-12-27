@@ -1,13 +1,14 @@
 :root {
-  --navy: #012559;
-  --navy-deep: #011a3d;
-  --navy-panel: #062c5e;
-  --navy-line: #1b4176;
-  --orange: #fd5517;
-  --orange-soft: #ff7a3d;
-  --ink: #eef3fb;
-  --ink-dim: #a9bcd9;
-  --ink-faint: #7d94b8;
+  --bg: #0a0a0b;            /* rebrand black */
+  --bg-deep: #060607;
+  --panel: #131315;
+  --panel-hover: #17171a;
+  --line: #26262a;
+  --orange: #ff5a00;        /* laser orange */
+  --orange-soft: #ff8a50;
+  --ink: #f5f5f4;
+  --ink-dim: #b8b5b0;
+  --ink-faint: #8a8782;
   --ok: #3dd68c;
   --warn: #f5c451;
   --err: #ff6b6b;
@@ -26,8 +27,8 @@ body {
   margin: 0;
   font-family: var(--sans);
   color: var(--ink);
-  background: linear-gradient(180deg, var(--navy) 0, var(--navy) 420px, var(--navy-deep) 100%);
-  background-color: var(--navy-deep);
+  background: linear-gradient(180deg, var(--bg) 0, var(--bg) 420px, var(--bg-deep) 100%);
+  background-color: var(--bg-deep);
   min-height: 100vh;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
@@ -43,8 +44,8 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(1, 26, 61, 0.92);
-  border-bottom: 1px solid var(--navy-line);
+  background: rgba(10, 10, 11, 0.92);
+  border-bottom: 1px solid var(--line);
   backdrop-filter: blur(10px);
 }
 
@@ -74,13 +75,29 @@ body {
 .home-link:focus-visible { color: var(--orange-soft); }
 
 .header-brand {
+  display: inline-flex;
+  align-items: baseline;
   font-family: var(--mono);
   font-size: 0.82rem;
-  color: var(--ink-faint);
+  font-weight: 600;
+  color: var(--ink);
   letter-spacing: 0.04em;
+  white-space: nowrap;
 }
 
-.header-brand b { color: var(--orange); font-weight: 600; }
+.header-brand b { color: var(--orange); font-weight: 700; }
+
+.header-brand .cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.02em;
+  margin-left: 4px;
+  vertical-align: text-bottom;
+  background: var(--orange);
+  animation: blink 1.1s steps(1) infinite;
+}
+
+@keyframes blink { 50% { opacity: 0; } }
 
 .hero { padding: 28px 0 8px; }
 
@@ -106,10 +123,20 @@ body {
   align-items: flex-start;
   margin: 22px 0 0;
   padding: 14px 16px;
-  background: var(--navy-panel);
-  border: 1px solid var(--navy-line);
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-left: 4px solid var(--orange);
   border-radius: 12px;
+}
+
+.privacy .status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 8px var(--orange);
 }
 
 .privacy .lock {
@@ -156,13 +183,13 @@ section { padding: 32px 0 0; }
 .sec-head .rule {
   flex: 1;
   height: 1px;
-  background: var(--navy-line);
+  background: var(--line);
   transform: translateY(-4px);
 }
 
 .panel {
-  background: var(--navy-panel);
-  border: 1px solid var(--navy-line);
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 18px;
 }
@@ -172,8 +199,8 @@ section { padding: 32px 0 0; }
   gap: 8px;
   padding: 6px;
   margin: 0 0 16px;
-  background: var(--navy-deep);
-  border: 1px solid var(--navy-line);
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
   border-radius: 12px;
   width: fit-content;
   max-width: 100%;
@@ -195,10 +222,11 @@ section { padding: 32px 0 0; }
 .tab:hover,
 .tab:focus-visible {
   color: var(--ink);
+  background: var(--panel-hover);
 }
 
 .tab.is-active {
-  background: var(--navy-panel);
+  background: var(--panel);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px var(--orange);
 }
@@ -232,9 +260,9 @@ label.field-label,
 input[type="text"],
 select {
   width: 100%;
-  border: 1px solid var(--navy-line);
+  border: 1px solid var(--line);
   border-radius: 10px;
-  background: #02122b;
+  background: var(--bg-deep);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 0.95rem;
@@ -242,7 +270,16 @@ select {
   padding: 12px 14px;
 }
 
+input[type="text"]::placeholder {
+  color: var(--ink-faint);
+}
+
 select { appearance: none; }
+
+input[type="text"]:hover,
+select:hover {
+  border-color: #3a3a40;
+}
 
 input[type="text"]:focus,
 select:focus,
@@ -294,8 +331,8 @@ input[type="range"] {
 
 .chip {
   appearance: none;
-  border: 1px solid var(--navy-line);
-  background: var(--navy-deep);
+  border: 1px solid var(--line);
+  background: var(--bg-deep);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 0.8rem;
@@ -304,7 +341,12 @@ input[type="range"] {
   cursor: pointer;
 }
 
-.chip:hover { border-color: var(--orange); color: var(--orange-soft); }
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--orange);
+  color: var(--orange-soft);
+  background: var(--panel-hover);
+}
 
 .actions,
 .summary-actions {
@@ -318,8 +360,8 @@ input[type="range"] {
 
 button.btn {
   appearance: none;
-  border: 1px solid var(--navy-line);
-  background: var(--navy-deep);
+  border: 1px solid var(--line);
+  background: var(--bg-deep);
   color: var(--ink);
   font-family: var(--mono);
   font-size: 0.84rem;
@@ -333,6 +375,7 @@ button.btn {
 button.btn:hover:not(:disabled) {
   border-color: var(--orange);
   color: var(--orange-soft);
+  background: var(--panel-hover);
 }
 
 button.btn-primary {
@@ -356,24 +399,25 @@ button.btn:disabled {
 button.btn.is-copied {
   border-color: var(--ok);
   color: var(--ok);
-  background: var(--navy-deep);
+  background: var(--bg-deep);
 }
 
 .form-error {
   margin: 12px 0 0;
   padding: 12px 16px;
-  background: #4a1520;
+  background: #2a1214;
   color: #ffd6d6;
+  border: 1px solid #5a2428;
   border-radius: 10px;
 }
 
 .note {
   margin: 0 0 14px;
   padding: 12px 14px;
-  border: 1px solid var(--navy-line);
+  border: 1px solid var(--line);
   border-left: 4px solid var(--orange);
   border-radius: 10px;
-  background: var(--navy-panel);
+  background: var(--panel);
   color: var(--ink-dim);
   line-height: 1.5;
 }
@@ -385,8 +429,8 @@ button.btn.is-copied {
   align-items: center;
   padding: 16px 18px;
   border-radius: 12px;
-  border: 1px solid var(--navy-line);
-  background: var(--navy-panel);
+  border: 1px solid var(--line);
+  background: var(--panel);
   margin-bottom: 16px;
 }
 
@@ -420,11 +464,15 @@ button.btn.is-copied {
 }
 
 .card {
-  background: var(--navy-panel);
-  border: 1px solid var(--navy-line);
+  background: var(--panel);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 16px 16px 14px;
   min-width: 0;
+}
+
+.card:hover {
+  background: var(--panel-hover);
 }
 
 .card-head {
@@ -491,8 +539,8 @@ button.btn.is-copied {
 .binary-bits {
   margin: 0;
   padding: 10px 12px;
-  background: #02122b;
-  border: 1px solid var(--navy-line);
+  background: var(--bg-deep);
+  border: 1px solid var(--line);
   border-radius: 8px;
   font-family: var(--mono);
   font-size: 0.78rem;
@@ -503,7 +551,7 @@ button.btn.is-copied {
 
 .bit-net { color: var(--orange-soft); font-weight: 600; }
 .bit-host { color: var(--ink-faint); }
-.bit-sep { color: var(--navy-line); }
+.bit-sep { color: var(--line); }
 
 .pill {
   display: inline-block;
@@ -521,9 +569,9 @@ button.btn.is-copied {
 .table-scroll {
   overflow-x: auto;
   margin-top: 14px;
-  border: 1px solid var(--navy-line);
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--navy-panel);
+  background: var(--panel);
   max-width: 100%;
 }
 
@@ -537,7 +585,7 @@ table {
 th, td {
   text-align: left;
   padding: 10px 10px;
-  border-bottom: 1px solid var(--navy-line);
+  border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
 
@@ -552,7 +600,11 @@ th {
   letter-spacing: 0.04em;
   color: var(--ink-faint);
   font-weight: 500;
-  background: var(--navy-deep);
+  background: var(--bg-deep);
+}
+
+tbody tr:hover td {
+  background: var(--panel-hover);
 }
 
 tr:last-child td { border-bottom: 0; }
@@ -572,7 +624,7 @@ td input[type="text"] {
 
 footer {
   margin-top: 48px;
-  border-top: 1px solid var(--navy-line);
+  border-top: 1px solid var(--line);
   padding: 22px 0 8px;
   display: flex;
   flex-wrap: wrap;
@@ -613,11 +665,12 @@ footer .brand b { color: var(--orange); font-weight: 600; }
 }
 
 @media (max-width: 420px) {
-  .header-brand { display: none; }
+  .header-brand { font-size: 0.74rem; }
   .home-link { font-size: 0.78rem; }
   .panel { padding: 14px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .header-brand .cursor { animation: none; }
 }
